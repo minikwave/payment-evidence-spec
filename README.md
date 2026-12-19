@@ -9,6 +9,12 @@ Minimal open schema for payment evidence that AI agents can verify.
 - `payer` / `payee`
 - `status` (suggested: settled | failed | pending)
 
+## Optional fields (multi-rail)
+- `network` (CAIP-2 or equivalent)
+- `facilitator`
+- `authorizationNonce`
+- `resourceUrl`
+
 ## SoftAgent / SoftPay alignment
 - Amount is always a string.
 - Evidence is public refs only. Do not synthesize transaction hashes or claim settlement finality.
@@ -22,6 +28,12 @@ Minimal open schema for payment evidence that AI agents can verify.
   "transactionId": "0x266847d9...",
   "amount": "0.005",
   "currency": "USDC",
+  "network": "eip155:8453",
   "status": "settled"
 }
 ```
+
+## Related
+- [verification-core](https://github.com/minikwave/verification-core)
+- [x402-evidence-check](https://github.com/minikwave/x402-evidence-check)
+- [blockwave-modules](https://github.com/minikwave/blockwave-modules)
