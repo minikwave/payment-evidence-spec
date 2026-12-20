@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Payment evidence v1",
+  "type": "object",
+  "required": [
+    "amount",
+    "payer",
+    "payee",
+    "status"
+  ],
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "required": [
+            "transactionId"
+          ]
+        },
+        {
+          "required": [
+            "settlementId"
+          ]
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "required": [
+            "currency"
+          ]
+        },
+        {
+          "required": [
+            "asset"
+          ]
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "transactionId": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "settlementId": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "payer": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "payee": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "network": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "facilitator": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "authorizationNonce": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "resourceUrl": {
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "settled",
+        "failed",
+        "pending"
+      ]
+    }
+  }
+}

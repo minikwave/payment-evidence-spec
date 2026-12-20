@@ -1,0 +1,9 @@
+{
+  "transactionId": "rcpt_demo",
+  "amount": "0.005",
+  "currency": "USDC",
+  "network": "eip155:8453",
+  "payer": "demo-payer",
+  "payee": "demo-payee",
+  "status": "pending"
+}
