@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:x402-wg-identity:envelope-v2",
+  "title": "x402 wg-identity shared evidence envelope v2 (#67 / #68 / #69)",
+  "description": "One shared envelope that a Verifier can read with one parser, for a party's own observation in #69 (settlement_observation), #67 (evidence_response) and #68 (delivery_observation). The signed bytes are this envelope object with the top-level `signature` and `verifierCheck` members removed, serialized as RFC 8785 (JCS) UTF-8 JSON. `verifierCheck` is written by the reader and is never inside the signed bytes, so a signer cannot pre-write `checked: true`. `profile` and `kind` stay inside the signed bytes so a #69 record cannot be replayed as #67 or #68. A record is a party's own observation only: no `agreed` field exists, and the state (agree, one_side_only, conflict, second_present_unverifiable, single_key_control, not_evaluated for #69) is derived by the Verifier from the records present.",
+  "x-signing": {
+    "canonicalization": "RFC 8785 (JCS) over the UTF-8 JSON of the envelope; no floating point numbers appear in a conforming envelope",
+    "signedBytes": "the envelope object with the top-level `signature` and `verifierCheck` members removed",
+    "signedMembers": [
+      "profile",
+      "kind",
+      "side",
+      "signerKey",
+      "observedAt",
+      "subject",
+      "amount",
+      "fee",
+      "carried",
+      "anchor",
+      "requestId",
+      "scope",
+      "authorization",
+      "deadline",
+      "outcome",
+      "withheld",
+      "digest",
+      "coveredBytes",
+      "contentLength",
+      "criteriaVerdict"
+    ],
+    "unsignedMembers": ["signature", "verifierCheck"],
+    "rule": "A reader rejects an envelope whose signed bytes include a verifierCheck. An attached verifierCheck sits strictly outside the signed bytes. If a Verifier relays its check result to another party, it signs the relay separately or the next reader recomputes it."
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "kind", "side", "signerKey", "observedAt", "subject", "signature"],
+  "properties": {
+    "profile": {
+      "const": "x402-wg-identity-envelope/2",
+      "description": "Record schema version, inside the signed bytes, so a Verifier can say which rules it applied."
+    },
+    "kind": {
+      "enum": ["settlement_observation", "evidence_response", "delivery_observation"],
+      "description": "#69 settlement_observation · #67 evidence_response · #68 delivery_observation. Inside the signed bytes."
+    },
+    "side": {
+      "enum": ["payer", "payee", "requester", "responder", "sender", "receiver"],
+      "description": "#69: payer | payee · #67: requester | responder · #68: sender | receiver. Whose system observed."
+    },
+    "signerKey": {
+      "$ref": "#/$defs/signerKey"
+    },
+    "observedAt": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "UTC seconds only, one canonical form. This is the observer's clock, not a time proof: ordering comes from `anchor`."
+    },
+    "subject": {
+      "$ref": "#/$defs/subject"
+    },
+    "amount": {
+      "$ref": "#/$defs/amount",
+      "description": "#69. Amount observed by this side, exact: integer string in the asset's smallest unit, with an explicit asset and decimal scale. Never a floating point number."
+    },
+    "fee": {
+      "$ref": "#/$defs/amount",
+      "description": "#69. A fee declared separately from `amount`, so that amounts that differ only by a declared fee are not reported as a conflict."
+    },
+    "carried": {
+      "type": "array",
+      "description": "#69. Counterparty records this party carries. Kept separate from the party's own observation, never merged into it. `hashedBytes` says whether each digest covers the bytes as received or the decoded payload.",
+      "items": {
+        "$ref": "#/$defs/carried"
+      }
+    },
+    "anchor": {
+      "$ref": "#/$defs/anchor"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "#67. Identifier of the request for evidence."
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "description": "#67. Scope of the request."
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "#67. Proof that the requester is authorized: grant reference and expiry.",
+      "required": ["grantRef", "expiresAt"],
+      "properties": {
+        "grantRef": { "type": "string", "minLength": 1 },
+        "expiresAt": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "deadline": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "#67. UTC seconds by which an answer was asked for."
+    },
+    "outcome": {
+      "enum": ["evidence", "refusal", "no_answer"],
+      "description": "#67. Evidence, a signed refusal, or no answer by the deadline. A transport error produces no outcome and is never recorded as a refusal."
+    },
+    "withheld": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "#67. JSON pointers of fields withheld from a partial disclosure."
+    },
+    "digest": {
+      "$ref": "#/$defs/digest",
+      "description": "#68. Digest of the content delivered."
+    },
+    "coveredBytes": {
+      "enum": ["raw_header_value", "decoded_body"],
+      "description": "#68. Which bytes the delivery digest covers: the header value as received, or the decoded body."
+    },
+    "contentLength": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "#68. Length in bytes of the covered content."
+    },
+    "criteriaVerdict": {
+      "description": "#68. Whether the content met declared criteria (S7), kept apart from whether it was delivered."
+    },
+    "signature": {
+      "$ref": "#/$defs/signature"
+    },
+    "verifierCheck": {
+      "$ref": "#/$defs/verifierCheck"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "kind": { "const": "settlement_observation" } },
+        "required": ["kind"]
+      },
+      "then": {
+        "properties": { "side": { "enum": ["payer", "payee"] } },
+        "required": ["amount", "anchor"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "kind": { "const": "evidence_response" } },
+        "required": ["kind"]
+      },
+      "then": {
+        "properties": { "side": { "enum": ["requester", "responder"] } },
+        "required": ["requestId", "deadline", "outcome"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "kind": { "const": "delivery_observation" } },
+        "required": ["kind"]
+      },
+      "then": {
+        "properties": { "side": { "enum": ["sender", "receiver"] } },
+        "required": ["digest", "contentLength"]
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "value"],
+      "properties": {
+        "alg": { "enum": ["sha-256", "sha-512", "keccak-256"] },
+        "value": { "type": "string", "minLength": 1, "description": "Hex or base64url digest in the named algorithm." }
+      }
+    },
+    "signerKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The signing key, compared as a key: by RFC 7638 JWK thumbprint (SHA-256, base64url without padding), never by a kid string.",
+      "required": ["alg", "thumbprint"],
+      "properties": {
+        "alg": { "type": "string", "minLength": 1, "description": "Signature algorithm, e.g. Ed25519." },
+        "thumbprint": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "description": "RFC 7638 SHA-256 JWK thumbprint, base64url without padding. A thumbprint proves which key, not that the key was valid or unrevoked at observedAt; key validity is a separate claim or a verifierCheck."
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "value"],
+      "properties": {
+        "alg": { "type": "string", "minLength": 1 },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Signature over the canonical signed bytes defined in x-signing (the envelope without signature and verifierCheck)."
+        }
+      }
+    },
+    "verifierCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Written by the reader, outside the signed bytes. Three-way so that a check that ran and failed is kept apart from a check that could not run.",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["passed", "failed", "not_checked"] },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reason, e.g. key_unreachable or lookup_failed for not_checked; the observed mismatch for failed."
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the record is about: the request hash, the accepted-terms or offer digest, and the payment reference where one exists. coveredBytes and hashAlg say exactly which bytes the hashes cover.",
+      "anyOf": [
+        { "required": ["requestHash"] },
+        { "required": ["termsDigest"] },
+        { "required": ["paymentReference"] }
+      ],
+      "properties": {
+        "coveredBytes": {
+          "enum": ["raw_header_value", "decoded_body"],
+          "description": "The exact range the hashes cover: the raw header value as received, or the decoded body."
+        },
+        "hashAlg": { "enum": ["sha-256", "sha-512", "keccak-256"] },
+        "requestHash": { "type": "string", "minLength": 1 },
+        "termsDigest": { "type": "string", "minLength": 1, "description": "The accepted-terms or offer digest." },
+        "paymentReference": { "$ref": "#/$defs/paymentReference" }
+      }
+    },
+    "paymentReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Typed payment reference (#69 requirement 5; x402 core §5.3.3 closed set). Each type defines how two references are compared and how strongly a match binds.",
+      "required": ["type", "value"],
+      "properties": {
+        "type": { "enum": ["tx_hash", "commitment", "clearing_digest", "psp_reference"] },
+        "value": { "type": "string", "minLength": 1 },
+        "scheme": { "type": "string", "minLength": 1 },
+        "algorithm": { "type": "string", "minLength": 1 },
+        "issuer": { "type": "string", "minLength": 1 }
+      }
+    },
+    "amount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "asset", "decimals"],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "description": "Exact integer in the asset's smallest unit, as a decimal string."
+        },
+        "asset": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit asset, e.g. CAIP-19 eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e."
+        },
+        "decimals": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "carried": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest", "side"],
+      "properties": {
+        "digest": { "$ref": "#/$defs/digest" },
+        "side": { "enum": ["payer", "payee", "requester", "responder", "sender", "receiver"] },
+        "hashedBytes": {
+          "enum": ["as_received", "decoded_payload"],
+          "description": "Whether the digest covers the carried bytes as received or the decoded payload."
+        }
+      }
+    },
+    "anchor": {
+      "oneOf": [
+        { "$ref": "#/$defs/evmAnchor" },
+        { "$ref": "#/$defs/solanaAnchor" }
+      ]
+    },
+    "evmAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "EVM anchor: height and hash together, the transfer bound by token contract and log index (where one transaction carries several transfers), and the finality the anchor has.",
+      "required": ["rail", "chainId", "blockNumber", "blockHash", "commitment", "token"],
+      "properties": {
+        "rail": { "const": "evm" },
+        "chainId": { "type": "integer", "minimum": 1 },
+        "blockNumber": { "type": "integer", "minimum": 0 },
+        "blockHash": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+        "txHash": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+        "logIndex": { "type": "integer", "minimum": 0 },
+        "commitment": { "enum": ["finalized"] },
+        "token": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$", "description": "Token contract the signed transfer invokes; chainId + token are the domain, so a correct read of the wrong contract or chain cannot close a record." }
+      }
+    },
+    "solanaAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Solana anchor: cluster, transaction signature and slot (not block height, since skipped slots drift), with the token program and mint that bind the transfer.",
+      "required": ["rail", "cluster", "signature", "slot", "commitment", "program", "mint"],
+      "properties": {
+        "rail": { "const": "solana" },
+        "cluster": { "enum": ["mainnet-beta", "devnet", "testnet"] },
+        "signature": { "type": "string", "pattern": "^[1-9A-HJ-NP-Za-km-z]{64,88}$" },
+        "slot": { "type": "integer", "minimum": 0 },
+        "commitment": { "enum": ["finalized"] },
+        "program": { "type": "string", "minLength": 1, "description": "Token program invoked by the signed transfer (SPL Token or Token-2022)." },
+        "mint": { "type": "string", "minLength": 1 },
+        "innerInstructionIndex": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
