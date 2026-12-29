@@ -1,0 +1,79 @@
+--- a/2026-12-27-wg-identity-69-envelope-v2.schema.json
++++ b/2026-12-27-wg-identity-69-envelope-v2.schema.json
+@@ -29,8 +29,16 @@
+       "criteriaVerdict"
+     ],
+     "unsignedMembers": ["signature", "verifierCheck"],
+-    "rule": "A reader rejects an envelope whose signed bytes include a verifierCheck. An attached verifierCheck sits strictly outside the signed bytes. If a Verifier relays its check result to another party, it signs the relay separately or the next reader recomputes it."
++    "rule": "A reader rejects an envelope whose signed bytes include a verifierCheck. An attached verifierCheck sits strictly outside the signed bytes. If a Verifier relays its check result to another party, it signs the relay separately or the next reader recomputes it.",
++    "signatureEncoding": "signature.value is base64url (RFC 4648 section 5) without padding: no '=', no '+' or '/', no whitespace or line breaks, no hex. The unused trailing bits of the last character MUST be zero (RFC 4648 section 3.5), so each byte string has exactly one accepted spelling. An Ed25519 signature (64 bytes) is exactly 86 characters. A Verifier MUST NOT decode a value on a guess (strip or add padding, translate '+/' to '-_', accept hex, or ignore non-zero trailing bits); such a value is held as malformed (signature_encoding) before any signature check or state derivation."
+   },
++  "x-verifierRules": [
++    { "id": "SIG-ENC-1", "rule": "Before verifying a signature, a Verifier MUST check signature.value against x-signing.signatureEncoding. A value that fails is malformed (signature_encoding); the Verifier MUST NOT re-encode it and retry." },
++    { "id": "ASSET-ANCHOR-1", "rule": "For a settlement_observation, amount.asset and, when present, fee.asset MUST name the anchor's domain. EVM: the asset is eip155:<anchor.chainId>/erc20:<anchor.token>; chainId is compared as an integer and the 20-byte token address case-insensitively (hex only). Solana: the asset is solana:<CAIP-2 reference of anchor.cluster>/token:<anchor.mint>, using $defs.solanaClusterCaip2; base58 is compared byte-exact (case-sensitive). A record whose asset and anchor disagree is malformed (asset_anchor_mismatch) and is rejected before any state is derived." },
++    { "id": "DECIMALS-ANCHOR-1", "rule": "For a settlement_observation, amount.decimals MUST equal the decimals the anchored token itself declares (ERC-20 decimals(), SPL mint decimals). A Verifier that reads them and finds a difference rejects the record (decimals_anchor_mismatch). A Verifier that cannot read them sets verifierCheck { status: not_checked, why: decimals_lookup_failed } and does not accept the record's own value." },
++    { "id": "FEE-1", "rule": "Before a declared fee is subtracted, fee.asset MUST equal amount.asset (compared as in ASSET-ANCHOR-1) and fee.decimals MUST equal amount.decimals. Otherwise the record is malformed (fee_asset_mismatch or fee_decimals_mismatch). A fee is never rescaled or converted, and a difference is never explained away as a fee in another asset or scale." },
++    { "id": "CROSS-1", "rule": "Two valid records are compared in one asset and one decimal scale only. If the payer's and the payee's amount.asset or amount.decimals differ, the state is conflict (asset_or_scale_differs); a Verifier MUST NOT rescale. With equal asset and scale, the sides agree when the payer amount equals the payee amount, or when the payer amount minus the payee amount equals the declared fee. If both records declare a fee and the fees differ, the state is conflict (fee_differs)." }
++  ],
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["profile", "kind", "side", "signerKey", "observedAt", "subject", "signature"],
+@@ -184,7 +192,7 @@
+         "alg": { "type": "string", "minLength": 1, "description": "Signature algorithm, e.g. Ed25519." },
+         "thumbprint": {
+           "type": "string",
+-          "pattern": "^[A-Za-z0-9_-]{43}$",
++          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+           "description": "RFC 7638 SHA-256 JWK thumbprint, base64url without padding. A thumbprint proves which key, not that the key was valid or unrevoked at observedAt; key validity is a separate claim or a verifierCheck."
+         }
+       }
+@@ -197,10 +205,17 @@
+         "alg": { "type": "string", "minLength": 1 },
+         "value": {
+           "type": "string",
+-          "minLength": 1,
+-          "description": "Signature over the canonical signed bytes defined in x-signing (the envelope without signature and verifierCheck)."
++          "minLength": 2,
++          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
++          "description": "Signature over the canonical signed bytes defined in x-signing (the envelope without signature and verifierCheck), as base64url without padding (x-signing.signatureEncoding). Hex, standard base64 and padded base64url are not accepted."
+         }
+-      }
++      },
++      "allOf": [
++        {
++          "if": { "properties": { "alg": { "const": "Ed25519" } }, "required": ["alg"] },
++          "then": { "properties": { "value": { "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$", "description": "Ed25519: 64 bytes as exactly 86 base64url characters; the last character carries 4 zero bits (A, Q, g or w)." } } }
++        }
++      ]
+     },
+     "verifierCheck": {
+       "type": "object",
+@@ -261,10 +276,10 @@
+         },
+         "asset": {
+           "type": "string",
+-          "minLength": 1,
+-          "description": "Explicit asset, e.g. CAIP-19 eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e."
++          "pattern": "^(eip155:[1-9][0-9]*/erc20:0x[0-9a-fA-F]{40}|solana:[1-9A-HJ-NP-Za-km-z]{32}/token:[1-9A-HJ-NP-Za-km-z]{32,44})$",
++          "description": "Explicit asset as CAIP-19: eip155:<chainId>/erc20:<token> on EVM (e.g. eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e), solana:<CAIP-2 genesis reference>/token:<mint> on Solana. In a settlement_observation it names the same domain as anchor (x-verifierRules ASSET-ANCHOR-1)."
+         },
+-        "decimals": { "type": "integer", "minimum": 0 }
++        "decimals": { "type": "integer", "minimum": 0, "description": "Decimal scale of value. In a settlement_observation it equals the anchored token's own decimals (DECIMALS-ANCHOR-1); fee.decimals equals amount.decimals (FEE-1)." }
+       }
+     },
+     "carried": {
+@@ -317,6 +332,14 @@
+         "mint": { "type": "string", "minLength": 1 },
+         "innerInstructionIndex": { "type": "integer", "minimum": 0 }
+       }
++    },
++    "solanaClusterCaip2": {
++      "description": "CAIP-2 reference of each Solana cluster, truncate(genesisHash, 32) per namespaces.chainagnostic.org/solana/caip2. Used by ASSET-ANCHOR-1 to map anchor.cluster to the asset's chain reference.",
++      "const": {
++        "mainnet-beta": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
++        "devnet": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
++        "testnet": "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
++      }
+     }
+   }
+ }

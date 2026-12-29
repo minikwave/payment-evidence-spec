@@ -1,0 +1,2238 @@
+{
+  "title": "x402 wg-identity #69 envelope v2.1 test vectors: signature.value encoding and amount/fee asset-decimals anchor rules",
+  "schema": "2026-12-27-wg-identity-69-envelope-v2.schema.json with wg-identity-69-envelope-v2.1.patch applied",
+  "generatedAt": "2026-12-29",
+  "keys": {
+    "v2Fixtures": {
+      "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts": {
+        "crv": "Ed25519",
+        "kty": "OKP",
+        "x": "NQdpPftRTPVp-MGCzxRO9_aywsyn65FKBPppt9Woz0Q"
+      },
+      "IAKhgGfKUKFSUvjatPj-UODvRzDQSqvYoy42_ebN6Ow": {
+        "crv": "Ed25519",
+        "kty": "OKP",
+        "x": "McrN0g1ITJeJgRAeHScfUEpAJlkavdWLWcKk2MC537s"
+      }
+    },
+    "v21New": {
+      "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8": {
+        "crv": "Ed25519",
+        "kty": "OKP",
+        "x": "1OxUbS5aRe6b_fFwZYl6rPy9wwcUmHYLGIIjzwyOZCk",
+        "seedLabel": "x402-wg-identity-69/v2.1/test-key/payer"
+      },
+      "IekF0uEAmGsVZgClGAjStNteXznDaph0k5fevMo8Jnc": {
+        "crv": "Ed25519",
+        "kty": "OKP",
+        "x": "rse3GEJJ-MlyyDXQbpNYiVf96gfMh78FHP03O1Pv3x0",
+        "seedLabel": "x402-wg-identity-69/v2.1/test-key/payee"
+      }
+    },
+    "seedRule": "Ed25519 private key = SHA-256(UTF-8 seedLabel). Test keys only."
+  },
+  "tokenDecimals": {
+    "note": "Stand-in for the on-chain decimals lookup of DECIMALS-ANCHOR-1. USDC on Base Sepolia and Solana mainnet are 6; the 0x...a1 token is synthetic.",
+    "map": {
+      "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e": 6,
+      "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": 6,
+      "eip155:84532/erc20:0x00000000000000000000000000000000000000a1": 18
+    }
+  },
+  "solanaClusterCaip2": {
+    "mainnet-beta": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "devnet": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+    "testnet": "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
+  },
+  "expectedFormat": "{state, why?} when every record passes; {result: rejected, reasons: [side:reason]} when any record is malformed (no state is derived).",
+  "vectors": [
+    {
+      "id": "A01",
+      "group": "signature_encoding",
+      "description": "v2 fixture 69-agree/payer unchanged: 86-char unpadded base64url",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhCg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "one_side_only"
+      }
+    },
+    {
+      "id": "A02",
+      "group": "signature_encoding",
+      "description": "same signature with '==' padding appended",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhCg=="
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:signature_encoding"
+        ]
+      },
+      "lenientDecoderWouldVerify": true
+    },
+    {
+      "id": "A03",
+      "group": "signature_encoding",
+      "description": "same signature bytes as standard base64 ('+' and '/', padded)",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IAKhgGfKUKFSUvjatPj-UODvRzDQSqvYoy42_ebN6Ow"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "9900",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "rrnJGvYFFLzBvkHJCxIPXc8bl1zhMtK/W7f1jEi7twFU+BZGhjP17+GV48xm4HV6yPLNoxOV8hn5eneARfpgCQ=="
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payee:signature_encoding"
+        ]
+      },
+      "lenientDecoderWouldVerify": true
+    },
+    {
+      "id": "A04",
+      "group": "signature_encoding",
+      "description": "same signature bytes as standard base64 without padding",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IAKhgGfKUKFSUvjatPj-UODvRzDQSqvYoy42_ebN6Ow"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "9900",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "rrnJGvYFFLzBvkHJCxIPXc8bl1zhMtK/W7f1jEi7twFU+BZGhjP17+GV48xm4HV6yPLNoxOV8hn5eneARfpgCQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payee:signature_encoding"
+        ]
+      },
+      "lenientDecoderWouldVerify": true
+    },
+    {
+      "id": "A05",
+      "group": "signature_encoding",
+      "description": "same signature bytes as lowercase hex (128 chars)",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "954b9bf0ad2567a5e08a07bf278f053b91001eb06d95ceec31e1662b03616f343331e1c3fe780490449e2591d79175889d2bc921771a8670a54c16d67464210a"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:signature_encoding"
+        ]
+      },
+      "lenientDecoderWouldVerify": true
+    },
+    {
+      "id": "A06",
+      "group": "signature_encoding",
+      "description": "non-zero trailing bits: last char bumped (a lenient decoder yields the same 64 bytes and the signature would verify)",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhCh"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:signature_encoding"
+        ]
+      },
+      "lenientDecoderWouldVerify": true
+    },
+    {
+      "id": "A07",
+      "group": "signature_encoding",
+      "description": "line break inserted after 76 chars (MIME style)",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnCl\nTBbWdGQhCg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:signature_encoding"
+        ]
+      },
+      "lenientDecoderWouldVerify": true
+    },
+    {
+      "id": "A08",
+      "group": "signature_encoding",
+      "description": "truncated to 85 chars",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhC"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:signature_encoding"
+        ]
+      },
+      "lenientDecoderWouldVerify": false
+    },
+    {
+      "id": "A09",
+      "group": "signature_encoding",
+      "description": "one extra char (87 chars)",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhCgA"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:signature_encoding"
+        ]
+      },
+      "lenientDecoderWouldVerify": false
+    },
+    {
+      "id": "A10",
+      "group": "signature_encoding",
+      "description": "pair with valid encodings (v2 69-agree) still derives agree",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhCg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IAKhgGfKUKFSUvjatPj-UODvRzDQSqvYoy42_ebN6Ow"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "iGELZQ96nVWRbP9r9wqyV0p_pCVL9NTjT2nJANnQ8gOP4UgU9JYQC1SyUo7BU3AaX3FtiZA5eKmu_6i5oWlkAg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "agree"
+      }
+    },
+    {
+      "id": "B01",
+      "group": "asset_anchor",
+      "description": "EVM: asset token in lowercase hex, anchor token checksummed -> same domain (case-insensitive hex)",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "FZ7sBS0uV1Vi_-cILRDWuJJZZg7RMBwlqjAtqzMJqfS1M6Ju9jjAZgGMPcr0ZYkN-X4IV99sgCyuKzRb8DUZBA"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "one_side_only"
+      }
+    },
+    {
+      "id": "B02",
+      "group": "asset_anchor",
+      "description": "EVM: asset chainId 8453 vs anchor chainId 84532",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:8453/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "3UohTesn0nGvaT0E5dz8vRbXoyhg5NKaBt-B_PjOMq0kw-X_oLLAOtDYPvODTqQC9osu1xm-tDrvGR9BQ5SpAw"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:asset_anchor_mismatch"
+        ]
+      }
+    },
+    {
+      "id": "B03",
+      "group": "asset_anchor",
+      "description": "EVM: asset token differs from anchor token",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x00000000000000000000000000000000000000a1",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "LYucDfvjexP2tOpWYJxwikiAiCawunyAqTBZcteO9WLiFZ-VFmPnvLTyiZUVydvdA-tBzh8g8pgEIW0x3-IWAQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:asset_anchor_mismatch"
+        ]
+      }
+    },
+    {
+      "id": "B04",
+      "group": "asset_anchor",
+      "description": "Solana: asset solana:<mainnet genesis ref>/token:<mint>, anchor cluster mainnet-beta -> same domain",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "solana",
+            "cluster": "mainnet-beta",
+            "signature": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh",
+            "slot": 250000000,
+            "commitment": "finalized",
+            "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "innerInstructionIndex": 0
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "3ll00DPFQErtKvpjk9TrbxUUSVKl_TL7kKglLVn1kUMJL62SSK1jVJUygZU8wPXkABa-MS2lzlmCdldKCzz4BQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "one_side_only"
+      }
+    },
+    {
+      "id": "B05",
+      "group": "asset_anchor",
+      "description": "Solana: asset uses the cluster name instead of the CAIP-2 genesis reference",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "solana:mainnet-beta/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "solana",
+            "cluster": "mainnet-beta",
+            "signature": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh",
+            "slot": 250000000,
+            "commitment": "finalized",
+            "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "innerInstructionIndex": 0
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lHtGiRE3Hx_9CTTJC81j8UMIC80NNQTUD8UGxMPxhWwMirZLX9eSSRsRPP2sM2dZWPkTMNoRWlR3ERz-WlOYCQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:schema:amount/asset"
+        ]
+      }
+    },
+    {
+      "id": "B06",
+      "group": "asset_anchor",
+      "description": "Solana: anchor cluster devnet, asset names mainnet",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "solana",
+            "cluster": "devnet",
+            "signature": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh",
+            "slot": 250000000,
+            "commitment": "finalized",
+            "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "innerInstructionIndex": 0
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "0PR3TLqJQXZvy-MOuACqPNIrobqUDXu2HESz3aoRpokGvgilX_E7bz07AVa1xoaoUtUpSthZhjtDEUfzfdvfDQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:asset_anchor_mismatch"
+        ]
+      }
+    },
+    {
+      "id": "B07",
+      "group": "asset_anchor",
+      "description": "Solana: mint case-folded in asset (base58 is case-sensitive, no folding)",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1V",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "solana",
+            "cluster": "mainnet-beta",
+            "signature": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh",
+            "slot": 250000000,
+            "commitment": "finalized",
+            "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "innerInstructionIndex": 0
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "Qd9i4MxgEJDY1uYGO7ApwmdhXa9Y6sBo4LHhafom3KCDQZDMZ0C6mtHcF5Fbsnv352D7QiMnimaq_hbCIopADg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:asset_anchor_mismatch"
+        ]
+      }
+    },
+    {
+      "id": "B08",
+      "group": "decimals_anchor",
+      "description": "EVM: USDC (6 decimals at anchor) stated with decimals 18; value rescaled to look equal",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000000000000000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 18
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "YrrUO947IdqVRNOWX4wREBedJiDRaVgV0SA9OzEl5KL7ilkkQoYi_3nZm1davDumjBgPkYOXe1XyQ3C23k0gAA"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:decimals_anchor_mismatch"
+        ]
+      }
+    },
+    {
+      "id": "B09",
+      "group": "fee",
+      "description": "fee.asset on another chain than amount/anchor",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "UXkWd1vBcvRg0iXUl8spG2A112eYVdqVqichb5Vpb46-2Kh0EDYVXM1a7TLVkvHO_KwBodP98nqigFn_D2wfDQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          },
+          "fee": {
+            "value": "100",
+            "asset": "eip155:8453/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:fee_asset_mismatch"
+        ]
+      }
+    },
+    {
+      "id": "B10",
+      "group": "fee",
+      "description": "fee.decimals 18 vs amount.decimals 6 (same asset)",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "zD_h6SsDfsmJ5PwyF89TtZX5HTj9CruPflEZxVXx-Fvuqj9K4NU9Ed8w1dCsnhy0rTSV0reyLcdL15l_ppvYCw"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          },
+          "fee": {
+            "value": "100000000000000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 18
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:fee_decimals_mismatch"
+        ]
+      }
+    },
+    {
+      "id": "B11",
+      "group": "fee",
+      "description": "fee in same asset (lowercase hex) and decimals -> valid record",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "FXlAZiMxDCGWl-H-ez1rhhHQ1wMZsnJJILWnus1-WXnVj-NUSfTfHdYk2FTuzhm6-vIYJU6kWgk2i8cUeEuzDQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          },
+          "fee": {
+            "value": "100",
+            "asset": "eip155:84532/erc20:0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+            "decimals": 6
+          }
+        }
+      ],
+      "expected": {
+        "state": "one_side_only"
+      }
+    },
+    {
+      "id": "C01",
+      "group": "pair",
+      "description": "payer 10000 with declared fee 100, payee 9900, same asset and scale -> agree",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "EwePBd9pmHLPcfnkjVboZfLflKI3vKpjPYYBauwnsGZRnkUD-jRReS_cyVn_qMyUoXMFFf-bcgHzGWfF6b-uCA"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          },
+          "fee": {
+            "value": "100",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IekF0uEAmGsVZgClGAjStNteXznDaph0k5fevMo8Jnc"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "9900",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "FLemSJaU58fn0rONzT7UWnX4Bz0_JBpD2l91kkYlIphICjwyltdZxBsiEVNu0ocD788JDzvYh_bweOddQk2oCQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "agree"
+      }
+    },
+    {
+      "id": "C02",
+      "group": "pair",
+      "description": "payer 10000, payee 9900, no fee declared -> conflict",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "PNpNofM8TRh6Dh9yIVgM_OS8k3LGo4pdWHVnx3B6JAj9Xr75nWDYjtgt_YgC5m5-2uwPNmJHlL307ym-sYTLCw"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IekF0uEAmGsVZgClGAjStNteXznDaph0k5fevMo8Jnc"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "9900",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "FLemSJaU58fn0rONzT7UWnX4Bz0_JBpD2l91kkYlIphICjwyltdZxBsiEVNu0ocD788JDzvYh_bweOddQk2oCQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "conflict",
+        "why": "amount_differs"
+      }
+    },
+    {
+      "id": "C03",
+      "group": "pair",
+      "description": "payer fee 100 in 18 decimals would 'explain' the gap if rescaled -> record rejected, never agree",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "zD_h6SsDfsmJ5PwyF89TtZX5HTj9CruPflEZxVXx-Fvuqj9K4NU9Ed8w1dCsnhy0rTSV0reyLcdL15l_ppvYCw"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          },
+          "fee": {
+            "value": "100000000000000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 18
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IekF0uEAmGsVZgClGAjStNteXznDaph0k5fevMo8Jnc"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "9900",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "FLemSJaU58fn0rONzT7UWnX4Bz0_JBpD2l91kkYlIphICjwyltdZxBsiEVNu0ocD788JDzvYh_bweOddQk2oCQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "result": "rejected",
+        "reasons": [
+          "payer:fee_decimals_mismatch"
+        ]
+      }
+    },
+    {
+      "id": "C04",
+      "group": "pair",
+      "description": "both sides internally consistent but anchored to different tokens, same reference -> conflict (no rescale)",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "PNpNofM8TRh6Dh9yIVgM_OS8k3LGo4pdWHVnx3B6JAj9Xr75nWDYjtgt_YgC5m5-2uwPNmJHlL307ym-sYTLCw"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IekF0uEAmGsVZgClGAjStNteXznDaph0k5fevMo8Jnc"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000000000000000",
+            "asset": "eip155:84532/erc20:0x00000000000000000000000000000000000000a1",
+            "decimals": 18
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x00000000000000000000000000000000000000a1"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "zj9bu-K5aPMpdPPuiaCCkjvihqy9JAmxyVMsF4jJD8iKWvGzmCXhOR2oqXmLGArhN315TZIbwVWFNLA3kq2JDg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "conflict",
+        "why": "asset_or_scale_differs"
+      }
+    },
+    {
+      "id": "C05",
+      "group": "pair",
+      "description": "both sides declare a fee, fees differ -> conflict",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "KlBKjHoMvbsYFhouP1Vi4UNGY4K-OUrOa6HtgqU4Qa8"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "EwePBd9pmHLPcfnkjVboZfLflKI3vKpjPYYBauwnsGZRnkUD-jRReS_cyVn_qMyUoXMFFf-bcgHzGWfF6b-uCA"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          },
+          "fee": {
+            "value": "100",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IekF0uEAmGsVZgClGAjStNteXznDaph0k5fevMo8Jnc"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "9900",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "JWdugPLY9JB3BL23Fu1CYdh0Q7yqgnAMOMMXppre8L5NocnGoQbYAcQ3q-xNw_37oRXYN6FrRjCXjx2Ge3K6Cw"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          },
+          "fee": {
+            "value": "90",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          }
+        }
+      ],
+      "expected": {
+        "state": "conflict",
+        "why": "fee_differs"
+      }
+    },
+    {
+      "id": "R-69-agree",
+      "group": "regression_v2",
+      "description": "v2 fixture re-checked under v2.1 rules",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhCg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IAKhgGfKUKFSUvjatPj-UODvRzDQSqvYoy42_ebN6Ow"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "iGELZQ96nVWRbP9r9wqyV0p_pCVL9NTjT2nJANnQ8gOP4UgU9JYQC1SyUo7BU3AaX3FtiZA5eKmu_6i5oWlkAg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "agree"
+      }
+    },
+    {
+      "id": "R-69-one-side-only",
+      "group": "regression_v2",
+      "description": "v2 fixture re-checked under v2.1 rules",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "solana",
+            "cluster": "mainnet-beta",
+            "signature": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh",
+            "slot": 250000000,
+            "commitment": "finalized",
+            "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "innerInstructionIndex": 0
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "cRBfO4M82C8nPreWjO9a6-5QA-O-NTD43EKTZkOR0aFDC8wWDTkZVes1dpFWeMRCCyPV8wL6KpB7bb0iH6ilBg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "one_side_only"
+      }
+    },
+    {
+      "id": "R-69-conflict",
+      "group": "regression_v2",
+      "description": "v2 fixture re-checked under v2.1 rules",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhCg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IAKhgGfKUKFSUvjatPj-UODvRzDQSqvYoy42_ebN6Ow"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "9900",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "rrnJGvYFFLzBvkHJCxIPXc8bl1zhMtK_W7f1jEi7twFU-BZGhjP17-GV48xm4HV6yPLNoxOV8hn5eneARfpgCQ"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "conflict",
+        "why": "amount_differs"
+      }
+    },
+    {
+      "id": "R-69-second-present-unverifiable",
+      "group": "regression_v2",
+      "description": "v2 fixture re-checked under v2.1 rules",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "solana",
+            "cluster": "mainnet-beta",
+            "signature": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh",
+            "slot": 250000000,
+            "commitment": "finalized",
+            "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "innerInstructionIndex": 0
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "cRBfO4M82C8nPreWjO9a6-5QA-O-NTD43EKTZkOR0aFDC8wWDTkZVes1dpFWeMRCCyPV8wL6KpB7bb0iH6ilBg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "IAKhgGfKUKFSUvjatPj-UODvRzDQSqvYoy42_ebN6Ow"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "solana",
+            "cluster": "mainnet-beta",
+            "signature": "F8yYpTk8AKEV7Fb73ZiNKndyB7teuNuR8J9srRifk2AcMTmXQfBj4WTauxzAS5EfcmeoqeAAWQuVE7HAFj9iWmh",
+            "slot": 250000000,
+            "commitment": "finalized",
+            "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "innerInstructionIndex": 0
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "6UhULDh6H99kLlwfuI622YhEAGB5IzfNPQ6S3N3Tq1mC7hoXQ-II0dN0gQfBkAMMZ0mIqv2iVCkVkE8cHisZAw"
+          },
+          "verifierCheck": {
+            "status": "not_checked",
+            "why": "key_unreachable"
+          }
+        }
+      ],
+      "expected": {
+        "state": "second_present_unverifiable"
+      }
+    },
+    {
+      "id": "R-69-single-key-control",
+      "group": "regression_v2",
+      "description": "v2 fixture re-checked under v2.1 rules",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhCg"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        },
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payee",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "O0FrC3tHLgvT3Ifuh-hlJ2JZDrPPwWyTND9eqzGjyfQqejF80_T7SZVZDnLgVc8RbBdidA8djQOKeX9JqY0uBA"
+          },
+          "verifierCheck": {
+            "status": "passed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "single_key_control"
+      }
+    },
+    {
+      "id": "R-69-not-evaluated",
+      "group": "regression_v2",
+      "description": "v2 fixture re-checked under v2.1 rules",
+      "records": [
+        {
+          "profile": "x402-wg-identity-envelope/2",
+          "kind": "settlement_observation",
+          "side": "payer",
+          "signerKey": {
+            "alg": "Ed25519",
+            "thumbprint": "q2YIm_HbTXYpD2WRXKhHtxAVf9m6gjUp41s24iOXEts"
+          },
+          "observedAt": 1798297200,
+          "subject": {
+            "coveredBytes": "decoded_body",
+            "hashAlg": "sha-256",
+            "requestHash": "6ac1250c9d9454a32eb423b84e9b4c967d77b197ccc27e0c9ac9f1362387b24e",
+            "termsDigest": "ca88440c2fcda39d6b0ba0d6230851d99edfa3bd4b4a344aab9cc99ed0c5d2c4",
+            "paymentReference": {
+              "type": "tx_hash",
+              "value": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7"
+            }
+          },
+          "amount": {
+            "value": "10000",
+            "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "decimals": 6
+          },
+          "anchor": {
+            "rail": "evm",
+            "chainId": 84532,
+            "blockNumber": 75480000,
+            "blockHash": "0x60c7743c17ec1ecae6d3b86452a7fa946342bbb2431aa73e70593a08fee59419",
+            "txHash": "0xdacc37ee852cc3c7923c1d120184e607afa008c70211e9e35b9b67d72cfe75e7",
+            "logIndex": 5,
+            "commitment": "finalized",
+            "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "value": "lUub8K0lZ6Xgige_J48FO5EAHrBtlc7sMeFmKwNhbzQzMeHD_ngEkESeJZHXkXWInSvJIXcahnClTBbWdGQhCg"
+          },
+          "verifierCheck": {
+            "status": "not_checked",
+            "why": "lookup_failed"
+          }
+        }
+      ],
+      "expected": {
+        "state": "not_evaluated"
+      }
+    }
+  ],
+  "selfCheck": {
+    "vectors": 32,
+    "passed": 32
+  }
+}
